@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Section 2 Inventory</title>
+<meta name="claude:search" content="An editable floor plan of store section 2. Walls and racks open in a straight-on view, tables from above. Tap a shelf or rack to see its boxes, change counts and rearrange the layout.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f2ec;--c:#fff;--t:#1d2433;--m:#66707f;--a:#14284b;--on:#fff;--wood:#6b3f2a;--in:#e9dfd2;--gold:#b8922f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11151d;--c:#1b212c;--t:#eef0f4;--m:#9aa3b2;--a:#a9c1ee;--on:#11151d;--in:#2a2320}}
+:root[data-theme=dark]{--bg:#11151d;--c:#1b212c;--t:#eef0f4;--m:#9aa3b2;--a:#a9c1ee;--on:#11151d;--in:#2a2320}
+body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:14px}
+h1{font:600 22px Georgia,serif;margin:8px 0}
+p,small{color:var(--m)}
+button,input{font:inherit;color:var(--t);background:var(--c);border:1px solid #8888;border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+.p{background:var(--a);color:var(--on)}
+#q{width:100%;box-sizing:border-box}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#map{position:relative;height:600px;max-width:440px;margin:10px auto;border:2px solid var(--m);border-radius:10px}
+#map>*{position:absolute;box-sizing:border-box;text-align:center}
+#map button{border:2px solid var(--a);font-weight:600;font-size:13px;padding:2px}
+.v{writing-mode:vertical-rl}
+.wall{display:flex;gap:6px;overflow-x:auto;align-items:stretch;background:var(--wood);padding:8px;border-radius:8px}
+.col{flex:1 0 120px;display:flex;flex-direction:column;gap:6px}
+.sec{flex:1;background:var(--in);padding:6px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-height:90px}
+.sh{display:flex;gap:3px;align-items:flex-end;border-bottom:4px solid var(--wood);min-height:14px}
+.sh i{flex:1;height:12px;border-radius:2px;border:1px solid #0004}
+.rk{display:flex;gap:2px;border-top:4px solid var(--gold);min-height:70px}
+.rk i{flex:1;border:1px solid #0004;border-radius:6px 6px 2px 2px;margin-top:3px}
+.top{background:var(--in);border:8px solid var(--wood);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:6px;padding:4px 0 6px;border-bottom:6px solid var(--wood);overflow-x:auto}
+.row.hang{border-bottom:0;border-top:5px solid var(--gold)}
+.box{flex:1 0 82px;border:2px solid #8886;border-top:14px solid;min-height:70px;padding:4px;font-size:12px}
+.hang .box{min-height:150px}
+.hit{background:var(--c);border-radius:8px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mini{position:relative;width:90px;height:120px;border:1px solid var(--m)}
+.mini i{position:absolute;background:#8885}.mini i.hot{background:#d65a24}
+.box.on{outline:3px solid var(--a)}
+</style>
+<main><div class="bar"><button id="back" hidden>← Back</button><button id="ed" hidden></button></div><h1 id="h"></h1><small id="s">Connecting…</small><input id="q" placeholder="Style number, SKU or name"><div id="g"></div></main>
+<script>
+const P=s=>({b:s?s.split(',').map(x=>{const[n,c]=x.split(':');return{n,c:+c||0,note:''}}):[]});
+const S=(t,n,...r)=>({t,n,r:r.map(P)}),C=(...s)=>({s});
+const many=(n,l,c)=>Array.from({length:n},(_,i)=>l+' '+(i+1)+':'+c).join();
+// facing each wall, listed left to right
+const A={
+left:{name:'Left side wall',cols:[
+ C(S('shelf','Folded Knits & Trousers',many(2,'Stack',6),many(2,'Stack A',6),many(2,'Stack B',6),many(2,'Stack C',6),many(1,'Trousers',6))),
+ C(S('shelf','Patterned Sweaters','Cream:5,Grey:5,Dotted:5,Ivory:5','Stone:4,Argyle:4,Green:4,Navy:3'),S('rack','Sport Shirts & Chinos','Plaid shirts:12,Chinos:12')),
+ C(S('rack','Overshirts & Jacket Display','Field jacket:1,Blue overshirts:4,Striped shirts:7'),S('shelf','Folded Dress Shirts',many(4,'White & pink',4),many(5,'Striped',4),many(4,'Purple & grey',4))),
+ C(S('shelf','Flannel Shirts',many(3,'Flannel top',5),many(4,'Flannel',5),many(4,'Solid',5)),S('rack','Rugbys & Cord Shirts','Navy tops:4,Rugby stripes:5,Tan cord:8,Olive cord:8'))]},
+right:{name:'Right side wall',cols:[
+ C(S('shelf','Plaid Sport Shirts',many(4,'Plaid top',4),many(5,'Plaid',4)),S('rack','Quilted Jackets','Brown quilted:2,Navy quilted:5,Olive quilted:3,Navy jackets:5')),
+ C(S('rack','Field Jackets','Tan cord:4,Olive:4,Beige:4,Sage:4'),S('shelf','Folded Check Shirts',many(5,'Check A',3),many(5,'Check B',3),many(5,'Check C',3),many(4,'Check D',3))),
+ C(S('shelf','Knitwear Cubbies','Cream:5,Grey:5','Tan pattern:5,Grey cream:5,Navy dot:5,Olive:5','Camel:5,Green:5,Navy plaid:5,Tan:5'),S('rack','Vests & Trousers','Blue vests:4,Olive vests:3,Orange vests:4,Trousers:14')),
+ C(S('shelf','Sweater Tower','Cream:4','Navy:5','Tan:4','Burgundy:4','Charcoal:4','Light grey:4')),
+ C(S('rack','Suede & Shearling','Brown suede:4'))]},
+reg:{name:'Rack near register',cols:[C(S('rack','Left End Jackets','Black & navy jackets:6')),C(S('rack','Chino Rail','Cream:9,Grey:6,Teal:5,Khaki:5,Navy:8,Olive:6,Light blue & tan:8')),C(S('rack','Right End Coats','Coats:8'))]},
+cord:{name:'Rack behind front table',cols:[C(S('rack','Corduroy Rail','Cream:9,Teal:7,Navy:6,Mustard:7,Green cords:5,Burgundy:7,Black & navy:8'))]},
+brass:{name:'Table behind register rack',top:1,cols:[C(S('shelf','Quarter-Zip Display','Orange & light blue:5,Teal:9,Navy:3','Grey:8,Oatmeal:5,Camel:5,Teal:9'),S('shelf','Under-Table Trousers','Tan:5,Olive:5,Teal:5,Navy:5'))]},
+front:{name:'Front table near entrance',top:1,cols:[C(S('shelf','Sweater & Oxford Display','Grey knits:5,White shirts:4,Cream knits:4,Grey:4','Light blue oxfords:4,Cream knits:4,Fair Isle:5,Teal trousers:6,Navy cardigans:3'))]},
+small:{name:'Small front table',top:1,cols:[C(S('shelf','Sweater Bench','Navy sweaters:5,Navy:5,Aqua sweaters:6'))]}};
+Object.assign(A.cord.cols[0].s[0].r[0].b[4],{style:'00232340',note:'Example style number'});
+const M=[['left',2,7,17,83],['right',81,7,17,83],['small',36,8,28,8],['front',28,18,44,14],['cord',26,38,48,7],['brass',29,54,42,13],['reg',26,76,48,7]];
+const HUE={cream:'#e8dfc6',white:'#f4f4f0',ivory:'#eee8d8',grey:'#999',charcoal:'#444',black:'#222',navy:'#1f2d50',blue:'#5b7fb0',teal:'#3f7f83',aqua:'#7fb3b8',green:'#4f7a55',olive:'#6b6f3a',sage:'#8d9a7b',tan:'#c4a574',camel:'#b98b55',khaki:'#b5a276',beige:'#d3bfa0',brown:'#6d4630',suede:'#6d4630',burgundy:'#6e2333',orange:'#d65a24',mustard:'#b07d1e',pink:'#e3a9ac',purple:'#6a4a72',plaid:'#8a4550',flannel:'#7d3b3b',stripe:'#8593b0'};
+const hue=n=>{n=n.toLowerCase();const k=Object.keys(HUE).find(k=>n.includes(k));return k?HUE[k]:'#a8a29a'};
+let db=null,view=null,sec=null,sel=null,edit=false,ready=false,arm=null,queue=Promise.resolve();
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,f,c)=>{const b=el('button',c,x);b.onclick=f;return b};
+function save(){const id=view,d=JSON.parse(JSON.stringify({cols:A[id].cols}));if(!db)return;
+ queue=queue.then(()=>db.doc('layout/'+id).set(d)).then(()=>$('s').textContent='Saved').catch(()=>$('s').textContent='Could not save that change')}
+const done=()=>{save();draw()};
+const del=(key,label,f)=>btn(arm===key?'Tap again to delete':label,()=>{if(arm===key){arm=null;f();done()}else{arm=key;draw()}});
+const move=(a,i,d)=>{const j=i+d;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];done()}};
+const field=(v,f,label,quiet)=>{const i=el('input');i.value=v;i.setAttribute('aria-label',label);i.placeholder=label;i.onchange=()=>{f(i.value);quiet?save():done()};return i};
+function shapes(s){const b=el('button','sec');b.append(el('strong',0,s.n));
+ (s.r.length?s.r:[P('')]).forEach(r=>{const d=el('div',s.t==='rack'?'rk':'sh');r.b.forEach(x=>{const i=el('i');i.style.background=hue(x.n);d.append(i)});b.append(d)});
+ b.onclick=()=>{sec=s;sel=null;edit=false;draw();scrollTo(0,0)};return b}
+function area(g){const a=A[view],w=el('div',a.top?'top':'wall');
+ a.cols.forEach((c,ci)=>{const d=el('div','col');if(a.top)d.style.flex='none';
+  c.s.forEach((s,si)=>{d.append(shapes(s));if(edit){const t=el('div','bar');t.style.background='var(--bg)';
+   t.append(field(s.n,v=>s.n=v,'Section name'),btn('↑',()=>move(c.s,si,-1)),btn('↓',()=>move(c.s,si,1)),del(s,'Delete',()=>c.s.splice(si,1)));d.append(t)}});
+  if(edit){const t=el('div','bar');t.style.background='var(--bg)';
+   t.append(btn('+ Shelves',()=>{c.s.push(S('shelf','New shelves',''));done()}),btn('+ Rack',()=>{c.s.push(S('rack','New rack',''));done()}),btn('← Move',()=>move(a.cols,ci,-1)),btn('Move →',()=>move(a.cols,ci,1)));
+   if(!c.s.length)t.append(del(c,'Delete column',()=>a.cols.splice(ci,1)));d.append(t)}
+  w.append(d)});
+ g.append(w);if(edit)g.append(btn('+ Column',()=>{a.cols.push(C());done()}))}
+function section(g){const rack=sec.t==='rack';
+ sec.r.forEach((r,ri)=>{const d=el('div',rack?'row hang':'row');
+  r.b.forEach(x=>{const b=btn('',()=>{sel=x;draw()},'box'+(sel===x?' on':''));b.style.borderTopColor=hue(x.n);b.append(el('div',0,x.n),el('strong',0,x.c));if(x.style)b.append(el('div',0,'#'+x.style));d.append(b)});
+  d.append(btn('+ Box',()=>{sel={n:'New item',c:0,note:''};r.b.push(sel);done()}));g.append(d);
+  if(sel&&r.b.includes(sel)){const x=sel,p=el('div','bar');p.append(field(x.n,v=>x.n=v,'Item name'),btn('−',()=>{x.c=Math.max(0,x.c-1);done()}),el('strong',0,x.c),btn('+',()=>{x.c++;done()},'p'),field(x.style||'',v=>x.style=v.trim(),'Style number',1),field(x.sku||'',v=>x.sku=v.trim(),'SKUs (comma separated)',1),field(x.stock||'',v=>x.stock=v,'Stockroom location',1),field(x.note,v=>x.note=v,'Sizes / notes',1),del(x,'Delete box',()=>{r.b.splice(r.b.indexOf(x),1);sel=null}));g.append(p)}
+  if(!rack&&!r.b.length)g.append(del(r,'Delete empty shelf',()=>sec.r.splice(ri,1)))});
+ if(!rack||!sec.r.length)g.append(btn(rack?'+ Rail':'+ Shelf',()=>{sec.r.push(P(''));done()}))}
+function mini(on){const m=el('div','mini');M.forEach(([id,x,y,w,h])=>{const i=el('i',id===on?'hot':'');i.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;m.append(i)});return m}
+function draw(){const g=$('g'),q=$('q').value.trim().toLowerCase();g.textContent='';if(!ready)return;
+ $('back').hidden=!view;$('ed').hidden=!view||!!sec||!!q;$('ed').textContent=edit?'Done editing':'Edit layout';
+ $('h').textContent=q?'Search':sec?sec.n:view?A[view].name:'Section 2';
+ if(q){for(const[id,a]of Object.entries(A))a.cols.forEach(c=>c.s.forEach(t=>t.r.forEach((r,ri)=>r.b.forEach((x,i)=>{
+   if(![x.n,x.style,x.sku,x.note,t.n].join(' ').toLowerCase().includes(q))return;
+   const d=el('div','hit');d.append(el('strong',0,x.n+(x.style?' · Style '+x.style:'')),
+    el('div',0,'Floor: Section 2 › '+a.name+' › '+t.n+' › '+(t.t==='rack'?'':'shelf '+(ri+1)+', ')+'position '+(i+1)+' · '+x.c+' listed'),
+    el('div',0,'Stockroom: '+(x.stock||'not entered')),mini(id),
+    btn('Show me',()=>{$('q').value='';view=id;sec=t;sel=x;edit=false;draw()},'p'));g.append(d)}))));
+  if(!g.childNodes.length)g.append(el('p',0,'No matches'));return}
+ if(sec)return section(g);if(view)return area(g);
+ const m=el('div');m.id='map';
+ [['ENTRANCE',1],['REGISTERS',94]].forEach(([t,y])=>{const e=el('small',0,t);e.style.cssText=`left:25%;width:50%;top:${y}%`;m.append(e)});
+ M.forEach(([id,x,y,w,h])=>{const b=btn(A[id].name,()=>{view=id;draw()},h>50?'v':'');b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;m.append(b)});g.append(m)}
+$('q').oninput=draw;
+$('back').onclick=()=>{arm=null;$('q').value='';if(sec){sec=null;sel=null}else{view=null;edit=false}draw()};
+$('ed').onclick=()=>{edit=!edit;arm=null;draw()};
+function start(t){if(ready)return;ready=true;$('s').textContent=t;draw()}
+(async()=>{const t=setTimeout(()=>start('Saved layout did not load; changes will not be kept'),10000);
+ const local={collection:c=>({onSnapshot:f=>{const docs=Object.keys(A).flatMap(id=>{try{const v=localStorage.getItem(c+'/'+id);return v?[{id,data:()=>JSON.parse(v)}]:[]}catch(e){return[]}});f({docs})}}),doc:p=>({set:async d=>localStorage.setItem(p,JSON.stringify(d))})};
+const d=window.claude?await claude.use('db'):local;
+ if(!d){clearTimeout(t);return start('Not connected; changes will not be kept')}
+ let first=true;
+ d.collection('layout').onSnapshot(s=>{clearTimeout(t);db=d;
+  if(first||(!sec&&!edit)){s.docs.forEach(x=>{if(A[x.id])A[x.id].cols=JSON.parse(JSON.stringify(x.data().cols)).map(c=>({s:c.s||[]}))});first=false;ready?draw():start('')}},
+  ()=>{clearTimeout(t);start('Saved layout did not load; changes will not be kept')})})();
+</script>
